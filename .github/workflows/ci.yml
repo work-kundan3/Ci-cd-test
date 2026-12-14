@@ -1,0 +1,50 @@
+name: Java Maven CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v6
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build and run Maven tests
+        run: mvn --batch-mode clean verify
+
+      - name: Test GET /api/hello
+        shell: bash
+        run: |
+          java -cp target/classes com.example.App > app.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+
+          if ! response=$(curl --fail --silent --show-error \
+            --retry 10 --retry-connrefused --retry-delay 1 \
+            http://127.0.0.1:8080/api/hello); then
+            cat app.log
+            exit 1
+          fi
+
+          expected='{"message":"Hello from Java!"}'
+          if [[ "$response" != "$expected" ]]; then
+            printf 'Expected: %s\nReceived: %s\n' "$expected" "$response"
+            exit 1
+          fi
+
+          echo "GET /api/hello passed"
