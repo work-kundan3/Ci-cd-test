@@ -15,52 +15,68 @@ jobs:
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.head_repository.full_name == github.repository
-    runs-on: [self-hosted, linux, ec2-deploy]
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     concurrency:
       group: hello-api-ec2
       cancel-in-progress: false
-
     steps:
-      - name: Check out the commit that passed CI
-        uses: actions/checkout@v6
-        with:
-          ref: ${{ github.event.workflow_run.head_sha }}
-
-      - name: Build, test, and deploy on EC2
+      - name: Build and deploy over SSH
         env:
+          EC2_HOST: ${{ vars.EC2_HOST }}
+          EC2_USER: ${{ vars.EC2_USER }}
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          EC2_KNOWN_HOSTS: ${{ secrets.EC2_KNOWN_HOSTS }}
           COMMIT_SHA: ${{ github.event.workflow_run.head_sha }}
         shell: bash
         run: |
           set -euo pipefail
+          : "${EC2_HOST:?Set the EC2_HOST repository variable}"
+          : "${EC2_USER:?Set the EC2_USER repository variable}"
+          : "${EC2_SSH_KEY:?Set the EC2_SSH_KEY repository secret}"
+          : "${EC2_KNOWN_HOSTS:?Set the EC2_KNOWN_HOSTS repository secret}"
+          [[ "$COMMIT_SHA" =~ ^[a-f0-9]{40}$ ]]
 
-          latest_main=$(git ls-remote origin refs/heads/main | cut -f1)
-          if [ "$COMMIT_SHA" != "$latest_main" ]; then
-            echo "A newer commit is on main. Skipping this deployment."
+          umask 077
+          ssh_dir=$(mktemp -d)
+          trap 'rm -rf "$ssh_dir"' EXIT
+          printf '%s\n' "$EC2_SSH_KEY" > "$ssh_dir/key"
+          printf '%s\n' "$EC2_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+
+          ssh -i "$ssh_dir/key" -o IdentitiesOnly=yes -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$ssh_dir/known_hosts" \
+            -o ConnectTimeout=15 -- "$EC2_USER@$EC2_HOST" bash -s -- "$COMMIT_SHA" <<'REMOTE'
+          set -euo pipefail
+          commit_sha=$1
+          cd "$HOME/Ci-cd-test"
+
+          git fetch origin main
+          if [[ "$(git rev-parse FETCH_HEAD)" != "$commit_sha" ]]; then
+            echo "Skipping deployment because main has moved past $commit_sha."
             exit 0
           fi
 
-          image="hello-api:$COMMIT_SHA"
-          candidate="hello-api-check-$GITHUB_RUN_ID"
+          worktree=$(mktemp -d)
+          candidate="hello-api-check-${commit_sha:0:12}"
+          image="hello-api:$commit_sha"
 
-          docker build -t "$image" .
+          cleanup() {
+            docker rm -f "$candidate" >/dev/null 2>&1 || true
+            git worktree remove --force "$worktree" >/dev/null 2>&1 || rmdir "$worktree"
+          }
+          trap cleanup EXIT
 
-          trap 'docker rm -f "$candidate" >/dev/null 2>&1 || true' EXIT
-
-          docker run -d --name "$candidate" \
-            -p 127.0.0.1:18080:8080 "$image"
-
-          curl --fail --silent --show-error \
-            --retry 10 --retry-connrefused --retry-delay 1 \
+          git worktree add --detach "$worktree" "$commit_sha"
+          docker build -t "$image" "$worktree"
+          docker run -d --name "$candidate" -p 127.0.0.1:18080:8080 "$image"
+          curl --fail --silent --show-error --retry 10 --retry-connrefused \
             http://127.0.0.1:18080/api/hello
 
           if docker container inspect hello-api >/dev/null 2>&1; then
             docker rm -f hello-api
           fi
 
-          docker run -d --name hello-api --restart unless-stopped \
-            -p 80:8080 "$image"
-
-          curl --fail --silent --show-error \
-            --retry 10 --retry-connrefused --retry-delay 1 \
+          docker run -d --name hello-api --restart unless-stopped -p 80:8080 "$image"
+          curl --fail --silent --show-error --retry 10 --retry-connrefused \
             http://127.0.0.1/api/hello
+          REMOTE
