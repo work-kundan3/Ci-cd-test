@@ -15,7 +15,7 @@
     <property name="sun.java.launcher" value="SUN_STANDARD"/>
     <property name="user.country" value="IN"/>
     <property name="sun.boot.library.path" value="C:\Program Files\Java\jdk-21.0.12.1\bin"/>
-    <property name="sun.java.command" value="C:\Users\KundanKumar3\AppData\Local\Temp\surefire16650861875977667500\surefirebooter-20261214164215938_3.jar C:\Users\KundanKumar3\AppData\Local\Temp\surefire16650861875977667500 2026-12-14T16-42-15_750-jvmRun1 surefire-20261214164215938_1tmp surefire_0-20261214164215938_2tmp"/>
+    <property name="sun.java.command" value="C:\Users\KundanKumar3\AppData\Local\Temp\surefire10558738094685727078\surefirebooter-20261214164947053_3.jar C:\Users\KundanKumar3\AppData\Local\Temp\surefire10558738094685727078 2026-12-14T16-49-46_877-jvmRun1 surefire-20261214164947053_1tmp surefire_0-20261214164947053_2tmp"/>
     <property name="jdk.debug" value="release"/>
     <property name="surefire.test.class.path" value="C:\Users\KundanKumar3\Desktop\learn-pre-post-commit\target\test-classes;C:\Users\KundanKumar3\Desktop\learn-pre-post-commit\target\classes;C:\Users\KundanKumar3\.m2\repository\org\junit\jupiter\junit-jupiter-api\5.11.0\junit-jupiter-api-5.11.0.jar;C:\Users\KundanKumar3\.m2\repository\org\opentest4j\opentest4j\1.3.0\opentest4j-1.3.0.jar;C:\Users\KundanKumar3\.m2\repository\org\junit\platform\junit-platform-commons\1.11.0\junit-platform-commons-1.11.0.jar;C:\Users\KundanKumar3\.m2\repository\org\apiguardian\apiguardian-api\1.1.2\apiguardian-api-1.1.2.jar;C:\Users\KundanKumar3\.m2\repository\org\junit\jupiter\junit-jupiter-params\5.11.0\junit-jupiter-params-5.11.0.jar;"/>
     <property name="sun.cpu.endian" value="little"/>
@@ -30,7 +30,7 @@
     <property name="line.separator" value="&#10;"/>
     <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
     <property name="java.specification.name" value="Java Platform API Specification"/>
-    <property name="surefire.real.class.path" value="C:\Users\KundanKumar3\AppData\Local\Temp\surefire16650861875977667500\surefirebooter-20261214164215938_3.jar"/>
+    <property name="surefire.real.class.path" value="C:\Users\KundanKumar3\AppData\Local\Temp\surefire10558738094685727078\surefirebooter-20261214164947053_3.jar"/>
     <property name="user.script" value=""/>
     <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
     <property name="java.runtime.version" value="21.0.12.1+1-LTS-4"/>

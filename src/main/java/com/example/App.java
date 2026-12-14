@@ -31,7 +31,7 @@ public class App {
                 return;
             }
 
-            sendJson(exchange, 200, "{\"message\":\"Hello from Java kundan!\"}");
+            sendJson(exchange, 200, "{\"message\":\"Hello from Java kundan1!\"}");
         }
     }
 
