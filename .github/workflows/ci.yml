@@ -41,7 +41,7 @@ jobs:
             exit 1
           fi
 
-          expected='{"message":"Hello from Java!"}'
+          expected='{"message":"Hello from Java kundan!"}'
           if [[ "$response" != "$expected" ]]; then
             printf 'Expected: %s\nReceived: %s\n' "$expected" "$response"
             exit 1
